@@ -1,0 +1,22 @@
+[project]
+name = "algorithm-mixed"
+version = "0.1.0"
+description = "Multi-language algorithm practice repository."
+requires-python = ">=3.9"
+
+[tool.pytest.ini_options]
+addopts = "-q"
+python_files = ["lc_*.py", "ac_*.py", "cf_*.py", "test_*.py"]
+testpaths = ["python"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py39"
+exclude = ["bin"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"

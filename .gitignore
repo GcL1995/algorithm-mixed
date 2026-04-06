@@ -1,41 +1,51 @@
-# Prerequisites
-*.d
+# OS and editor files
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
 
-# Compiled Object files
-*.slo
-*.lo
+# Python
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+venv/
+*.py[cod]
+.coverage
+htmlcov/
+
+# Java
+*.class
+*.jar
+*.war
+*.ear
+out/
+
+# Go
+*.test
+coverage.out
+
+# C and C++
+*.d
+*.dwo
 *.o
 *.obj
-
-# Precompiled Headers
-*.gch
-*.pch
-
-# Linker files
-*.ilk
-
-# Debugger Files
-*.pdb
-
-# Compiled Dynamic libraries
 *.so
 *.dylib
 *.dll
-
-# Fortran module files
-*.mod
-*.smod
-
-# Compiled Static libraries
-*.lai
-*.la
 *.a
 *.lib
-
-# Executables
 *.exe
 *.out
 *.app
 
-# debug information files
-*.dwo
+# Build output
+bin/*
+!bin/.gitkeep
+
+# Temporary files
+tmp/
+temp/
+*.log
