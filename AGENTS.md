@@ -24,9 +24,23 @@ algorithm-mixed/
 |-- pyproject.toml
 |-- requirements-dev.txt
 |-- Makefile
+|-- contests/
+|   |-- atcoder/
+|   |-- codeforces/
+|   `-- leetcode/
+|-- samples/
+|   |-- atcoder/
+|   `-- codeforces/
 |-- scripts/
-|   `-- new_problem.sh
+|   |-- new_problem.sh
+|   |-- new_contest.sh
+|   |-- init_contest_manifest.sh
+|   |-- init_leetcode_contest_manifest.sh
+|   |-- new_leetcode_contest.sh
+|   `-- run_sample.sh
 |-- templates/
+|   |-- contest_manifest.txt.tpl
+|   |-- leetcode_contest.txt.tpl
 |   |-- python_leetcode.py.tpl
 |   |-- python_contest.py.tpl
 |   |-- java_leetcode.java.tpl
@@ -89,6 +103,14 @@ make doctor
 make new LANG=python PLATFORM=leetcode ID=1 NAME=two_sum LEVEL=easy
 make new LANG=cpp PLATFORM=codeforces ID=1234 NAME=a
 make new LANG=java PLATFORM=atcoder ID=abc300 NAME=c
+make new-contest LANG=python PLATFORM=atcoder ID=abc300 TASKS="a b c d"
+make init-contest PLATFORM=atcoder ID=abc300 TASKS="a b c d"
+make new-contest-file LANG=python FILE=contests/atcoder/abc300.txt
+make new-lc-contest LANG=python PROBLEMS="1:two-sum:easy 49:group-anagrams:medium 42:trapping-rain-water:hard 146:lru-cache:medium"
+make init-lc-contest CONTEST=weekly_451
+make new-lc-contest-file LANG=python FILE=contests/leetcode/weekly_451.txt
+make run-sample FILE=python/atcoder/ac_abc300_a.py SAMPLE=1
+make run-samples FILE=cpp/codeforces/cf_2000_b.cpp
 ```
 
 ## Build and Run Commands
@@ -131,6 +153,7 @@ Each solution should include:
 - A small local test or sample runner when practical
 
 Contest solutions should prefer buffered input and output.
+For AtCoder and Codeforces, create or update matching sample files under `samples/<platform>/<contest>/<task>/`.
 
 ## AI Agent Instructions
 
@@ -138,12 +161,13 @@ When an agent works in this repository:
 
 1. Read this file and inspect the target directory before editing.
 2. Follow the naming conventions exactly.
-3. Use `scripts/new_problem.sh` for scaffolding when the user asks to initialize a new problem file.
-4. Keep templates simple and runnable.
-5. Do not commit generated binaries or local caches.
-6. Preserve user changes unless explicitly asked to replace them.
-7. Prefer concise, submission-ready solutions over framework-heavy code.
-8. Add complexity notes to every completed solution.
+3. Use `scripts/new_problem.sh` for single-problem scaffolding, `scripts/new_contest.sh` for direct AtCoder/Codeforces batch scaffolding, `scripts/init_contest_manifest.sh` plus a manifest file for reusable AtCoder/Codeforces contest records, `scripts/new_leetcode_contest.sh` for direct LeetCode batch scaffolding, and `scripts/init_leetcode_contest_manifest.sh` plus a manifest file for reusable LeetCode contest records.
+4. Use `scripts/run_sample.sh` or the `make run-sample` / `make run-samples` targets to verify AtCoder and Codeforces solutions against local sample files.
+5. Keep templates simple and runnable.
+6. Do not commit generated binaries or local caches.
+7. Preserve user changes unless explicitly asked to replace them.
+8. Prefer concise, submission-ready solutions over framework-heavy code.
+9. Add complexity notes to every completed solution.
 
 ## Testing Strategy
 
