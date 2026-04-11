@@ -33,8 +33,6 @@ algorithm-mixed/
 |   |-- new_problem.sh
 |   |-- new_contest.sh
 |   |-- init_contest_manifest.sh
-|   |-- init_leetcode_contest_manifest.sh
-|   |-- new_leetcode_contest.sh
 |   `-- run_sample.sh
 |-- templates/
 |   |-- contest_manifest.txt.tpl
@@ -90,20 +88,16 @@ make new LANG=python PLATFORM=leetcode ID=1 NAME=two_sum LEVEL=easy
 make new LANG=cpp PLATFORM=codeforces ID=1234 NAME=a
 make new LANG=java PLATFORM=atcoder ID=abc300 NAME=c
 
-# Create contest problems in batch (default: a b c d)
+# Create contest problems in batch (default: a b c d for AtCoder/Codeforces)
 make new-contest LANG=python PLATFORM=atcoder ID=abc300 TASKS="a b c d"
 make new-contest LANG=cpp PLATFORM=codeforces ID=2000 TASKS="a b c d e"
+make new-contest LANG=python PLATFORM=leetcode ID=weekly_451 TASKS="1:two-sum:easy 49:group-anagrams:medium 42:trapping-rain-water:hard 146:lru-cache:medium"
 
 # Create a contest manifest, then generate from that file
 make init-contest PLATFORM=atcoder ID=abc300 TASKS="a b c d"
+make init-contest PLATFORM=leetcode ID=weekly_451
 make new-contest-file LANG=python FILE=contests/atcoder/abc300.txt
-
-# Create LeetCode problems in batch
-make new-lc-contest LANG=python PROBLEMS="1:two-sum:easy 49:group-anagrams:medium 42:trapping-rain-water:hard 146:lru-cache:medium"
-
-# Create a LeetCode contest manifest, then generate from that file
-make init-lc-contest CONTEST=weekly_451
-make new-lc-contest-file LANG=python FILE=contests/leetcode/weekly_451.txt
+make new-contest-file LANG=python FILE=contests/leetcode/weekly_451.txt
 
 # Run contest samples
 make run-sample FILE=python/atcoder/ac_abc300_a.py SAMPLE=1
@@ -135,7 +129,7 @@ samples/atcoder/abc300/c/sample1.in
 samples/atcoder/abc300/c/sample1.out
 ```
 
-### Create A B C D templates for a contest
+### Create contest templates in batch
 
 If you want to prepare one whole contest in advance and then fill in each problem later, use `make new-contest`.
 
@@ -169,7 +163,7 @@ cpp/codeforces/cf_2000_c.cpp
 cpp/codeforces/cf_2000_d.cpp
 ```
 
-If you omit `TASKS`, the script defaults to `a b c d`:
+If you omit `TASKS`, the script defaults to `a b c d` for AtCoder and Codeforces:
 
 ```bash
 ./scripts/new_contest.sh python atcoder abc300
@@ -192,70 +186,19 @@ samples/atcoder/abc300/b/sample1.in
 samples/atcoder/abc300/b/sample1.out
 ```
 
-### Keep one manifest file per AtCoder or Codeforces contest
-
-If you want a reusable local record for one contest, initialize a manifest first:
-
-```bash
-make init-contest PLATFORM=atcoder ID=abc300
-make init-contest PLATFORM=codeforces ID=2000 TASKS="a b c d e"
-```
-
-This creates files such as:
-
-```text
-contests/atcoder/abc300.txt
-contests/codeforces/2000.txt
-```
-
-The manifest format is one task id per line:
-
-```text
-a
-b
-c
-d
-```
-
-Then generate all source files from the manifest:
-
-```bash
-make new-contest-file LANG=python FILE=contests/atcoder/abc300.txt
-make new-contest-file LANG=cpp FILE=contests/codeforces/2000.txt
-```
-
-You can also call the script directly:
-
-```bash
-./scripts/new_contest.sh python @contests/atcoder/abc300.txt
-./scripts/new_contest.sh go @contests/codeforces/2000.txt
-```
-
-Notes:
-
-- blank lines and lines starting with `#` are ignored
-- `platform` and `contest_id` are inferred from the manifest path
-- generated file names still follow the repository naming convention
-- the batch script also prints `make run-sample` commands for the generated files
-
-### Create 4 LeetCode contest templates
-
-LeetCode is different from AtCoder and Codeforces:
-
-- the repository naming rule requires the real problem id
-- the file name also needs the problem slug
-- Python files also need the difficulty directory: `easy`, `medium`, or `hard`
-
-So the LeetCode batch script uses this format:
+LeetCode uses the same command, but each task entry must include the real problem id and slug:
 
 ```text
 <id>:<slug>[:level]
 ```
 
-For a weekly or biweekly contest, collect the 4 real problems first, then run:
+For Python, `:level` controls the `easy` / `medium` / `hard` subdirectory and defaults to `medium` if omitted.
+For Java, Go, and C++, `:level` is optional and ignored.
+
+Weekly contest example:
 
 ```bash
-make new-lc-contest LANG=python PROBLEMS="1:two-sum:easy 49:group-anagrams:medium 42:trapping-rain-water:hard 146:lru-cache:medium"
+make new-contest LANG=python PLATFORM=leetcode ID=weekly_451 TASKS="1:two-sum:easy 49:group-anagrams:medium 42:trapping-rain-water:hard 146:lru-cache:medium"
 ```
 
 This will create:
@@ -270,30 +213,47 @@ python/leetcode/medium/lc_0146_lru_cache.py
 For Java / Go / C++, difficulty is optional and ignored because those languages do not use `easy/medium/hard` subdirectories:
 
 ```bash
-make new-lc-contest LANG=cpp PROBLEMS="1:two-sum 49:group-anagrams 42:trapping-rain-water 146:lru-cache"
+make new-contest LANG=cpp PLATFORM=leetcode ID=weekly_451 TASKS="1:two-sum 49:group-anagrams 42:trapping-rain-water 146:lru-cache"
 ```
 
 You can also call the script directly:
 
 ```bash
-./scripts/new_leetcode_contest.sh python "1:two-sum:easy 49:group-anagrams:medium 42:trapping-rain-water:hard 146:lru-cache:medium"
+./scripts/new_contest.sh python atcoder abc300
+./scripts/new_contest.sh cpp codeforces 2000 "a b c d e"
+./scripts/new_contest.sh python leetcode weekly_451 "1:two-sum:easy 49:group-anagrams:medium"
 ```
 
-### Keep one manifest file per LeetCode contest
+### Keep one manifest file per contest
 
-If you want to manage one weekly or biweekly contest as a reusable local record, initialize a manifest first:
+If you want a reusable local record for one contest, initialize a manifest first:
 
 ```bash
-make init-lc-contest CONTEST=weekly_451
+make init-contest PLATFORM=atcoder ID=abc300
+make init-contest PLATFORM=codeforces ID=2000 TASKS="a b c d e"
+make init-contest PLATFORM=leetcode ID=weekly_451
 ```
 
-This creates:
+This creates files such as:
 
 ```text
+contests/atcoder/abc300.txt
+contests/codeforces/2000.txt
 contests/leetcode/weekly_451.txt
 ```
 
-Then fill it with one problem per line:
+The manifest format is one entry per line.
+
+AtCoder and Codeforces use task ids:
+
+```text
+a
+b
+c
+d
+```
+
+LeetCode uses the same manifest flow, but each line is a task spec:
 
 ```text
 1:two-sum:easy
@@ -302,26 +262,31 @@ Then fill it with one problem per line:
 146:lru-cache:medium
 ```
 
-After that, generate all source files from the manifest:
+Then generate all source files from the manifest:
 
 ```bash
-make new-lc-contest-file LANG=python FILE=contests/leetcode/weekly_451.txt
-make new-lc-contest-file LANG=cpp FILE=contests/leetcode/weekly_451.txt
+make new-contest-file LANG=python FILE=contests/atcoder/abc300.txt
+make new-contest-file LANG=cpp FILE=contests/codeforces/2000.txt
+make new-contest-file LANG=python FILE=contests/leetcode/weekly_451.txt
+make new-contest-file LANG=cpp FILE=contests/leetcode/weekly_451.txt
 ```
 
-You can also call the script directly with `@manifest_path`:
+You can also call the script directly:
 
 ```bash
-./scripts/new_leetcode_contest.sh python @contests/leetcode/weekly_451.txt
+./scripts/new_contest.sh python @contests/atcoder/abc300.txt
+./scripts/new_contest.sh go @contests/codeforces/2000.txt
+./scripts/new_contest.sh python @contests/leetcode/weekly_451.txt
 ```
 
 Notes:
 
+- blank lines and lines starting with `#` are ignored
+- `platform` and `contest_id` are inferred from the manifest path
+- generated file names still follow the repository naming convention
+- the batch script prints `make run-sample` commands for AtCoder and Codeforces files
 - use the official LeetCode slug form such as `two-sum` or `maximum-subarray`
-- the script will normalize hyphens into the repository naming style automatically
-- for Python, if `:level` is omitted, it defaults to `medium`
-- manifest files ignore blank lines and lines starting with `#`
-- the batch script prints the matching `make run-*` commands after generation
+- the script will normalize LeetCode hyphens into the repository naming style automatically
 
 ### Fill sample input and output, then run locally
 

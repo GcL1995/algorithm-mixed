@@ -8,11 +8,11 @@ help:
 	@printf "  make tree\n"
 	@printf "  make new LANG=python PLATFORM=leetcode ID=1 NAME=two_sum LEVEL=easy\n"
 	@printf "  make new-contest LANG=python PLATFORM=atcoder ID=abc300 TASKS='a b c d'\n"
+	@printf "  make new-contest LANG=python PLATFORM=leetcode ID=weekly_451 TASKS='1:two-sum:easy 49:group-anagrams:medium'\n"
 	@printf "  make init-contest PLATFORM=atcoder ID=abc300 TASKS='a b c d'\n"
+	@printf "  make init-contest PLATFORM=leetcode ID=weekly_451\n"
 	@printf "  make new-contest-file LANG=python FILE=contests/atcoder/abc300.txt\n"
-	@printf "  make new-lc-contest LANG=python PROBLEMS='1:two-sum:easy 49:group-anagrams:medium 42:trapping-rain-water:hard 146:lru-cache:medium'\n"
-	@printf "  make init-lc-contest CONTEST=weekly_451\n"
-	@printf "  make new-lc-contest-file LANG=python FILE=contests/leetcode/weekly_451.txt\n"
+	@printf "  make new-contest-file LANG=python FILE=contests/leetcode/weekly_451.txt\n"
 	@printf "  make run-sample FILE=python/atcoder/ac_abc300_a.py SAMPLE=1\n"
 	@printf "  make run-samples FILE=cpp/codeforces/cf_2000_b.cpp\n"
 	@printf "  make run-python FILE=python/leetcode/easy/lc_0001_two_sum.py\n"
@@ -44,15 +44,6 @@ init-contest:
 
 new-contest-file:
 	@./scripts/new_contest.sh "$(LANG)" "@$(FILE)"
-
-new-lc-contest:
-	@./scripts/new_leetcode_contest.sh "$(LANG)" "$(PROBLEMS)"
-
-init-lc-contest:
-	@./scripts/init_leetcode_contest_manifest.sh "$(CONTEST)"
-
-new-lc-contest-file:
-	@./scripts/new_leetcode_contest.sh "$(LANG)" "@$(FILE)"
 
 run-sample:
 	@./scripts/run_sample.sh "$(FILE)" "$(or $(SAMPLE),1)"

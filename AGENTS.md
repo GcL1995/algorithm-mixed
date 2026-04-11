@@ -35,8 +35,6 @@ algorithm-mixed/
 |   |-- new_problem.sh
 |   |-- new_contest.sh
 |   |-- init_contest_manifest.sh
-|   |-- init_leetcode_contest_manifest.sh
-|   |-- new_leetcode_contest.sh
 |   `-- run_sample.sh
 |-- templates/
 |   |-- contest_manifest.txt.tpl
@@ -104,11 +102,11 @@ make new LANG=python PLATFORM=leetcode ID=1 NAME=two_sum LEVEL=easy
 make new LANG=cpp PLATFORM=codeforces ID=1234 NAME=a
 make new LANG=java PLATFORM=atcoder ID=abc300 NAME=c
 make new-contest LANG=python PLATFORM=atcoder ID=abc300 TASKS="a b c d"
+make new-contest LANG=python PLATFORM=leetcode ID=weekly_451 TASKS="1:two-sum:easy 49:group-anagrams:medium 42:trapping-rain-water:hard 146:lru-cache:medium"
 make init-contest PLATFORM=atcoder ID=abc300 TASKS="a b c d"
+make init-contest PLATFORM=leetcode ID=weekly_451
 make new-contest-file LANG=python FILE=contests/atcoder/abc300.txt
-make new-lc-contest LANG=python PROBLEMS="1:two-sum:easy 49:group-anagrams:medium 42:trapping-rain-water:hard 146:lru-cache:medium"
-make init-lc-contest CONTEST=weekly_451
-make new-lc-contest-file LANG=python FILE=contests/leetcode/weekly_451.txt
+make new-contest-file LANG=python FILE=contests/leetcode/weekly_451.txt
 make run-sample FILE=python/atcoder/ac_abc300_a.py SAMPLE=1
 make run-samples FILE=cpp/codeforces/cf_2000_b.cpp
 ```
@@ -161,7 +159,7 @@ When an agent works in this repository:
 
 1. Read this file and inspect the target directory before editing.
 2. Follow the naming conventions exactly.
-3. Use `scripts/new_problem.sh` for single-problem scaffolding, `scripts/new_contest.sh` for direct AtCoder/Codeforces batch scaffolding, `scripts/init_contest_manifest.sh` plus a manifest file for reusable AtCoder/Codeforces contest records, `scripts/new_leetcode_contest.sh` for direct LeetCode batch scaffolding, and `scripts/init_leetcode_contest_manifest.sh` plus a manifest file for reusable LeetCode contest records.
+3. Use `scripts/new_problem.sh` for single-problem scaffolding, `scripts/new_contest.sh` for batch contest scaffolding across platforms, and `scripts/init_contest_manifest.sh` plus a manifest file for reusable contest records. LeetCode contest entries use the format `<id>:<slug>[:level]`.
 4. Use `scripts/run_sample.sh` or the `make run-sample` / `make run-samples` targets to verify AtCoder and Codeforces solutions against local sample files.
 5. Keep templates simple and runnable.
 6. Do not commit generated binaries or local caches.

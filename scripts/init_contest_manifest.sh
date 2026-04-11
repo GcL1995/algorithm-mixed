@@ -5,6 +5,8 @@ usage() {
     echo "Usage: $0 <platform> <contest_id> [tasks]"
     echo "Example: $0 atcoder abc300 'a b c d'"
     echo "Example: $0 codeforces 2000 'a b c d e'"
+    echo "Example: $0 leetcode weekly_451 '1:two-sum:easy 49:group-anagrams:medium'"
+    echo "Example: $0 leetcode biweekly_152"
 }
 
 lower() {
@@ -18,20 +20,27 @@ fi
 
 platform="$(lower "$1")"
 contest_id="$(lower "$2")"
-tasks="${3:-a b c d}"
+tasks="${3-}"
+root_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 case "$platform" in
-    atcoder|codeforces) ;;
+    atcoder|codeforces)
+        if [[ -z "${tasks// }" ]]; then
+            tasks="a b c d"
+        fi
+        template="${root_dir}/templates/contest_manifest.txt.tpl"
+        ;;
+    leetcode)
+        template="${root_dir}/templates/leetcode_contest.txt.tpl"
+        ;;
     *)
         echo "Unsupported platform: $platform"
-        echo "Use atcoder or codeforces."
+        echo "Use atcoder, codeforces, or leetcode."
         exit 1
         ;;
 esac
 
-root_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 target_dir="${root_dir}/contests/${platform}"
-template="${root_dir}/templates/contest_manifest.txt.tpl"
 target_path="${target_dir}/${contest_id}.txt"
 
 if [[ ! -f "$template" ]]; then
