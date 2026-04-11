@@ -1,11 +1,10 @@
 # LeetCode contest manifest: __CONTEST__
 # One problem per line.
-# Format: <id>:<slug>[:level]
+# Format: <id>:<slug>
 # Example:
-# 1:two-sum:easy
-# 49:group-anagrams:medium
+# 1:two-sum
+# 49:group-anagrams
 #
-# For Python, level controls the target directory: easy / medium / hard.
-# For Java, Go, and C++, level is optional and ignored.
+# Use the official LeetCode slug form.
 #
 # Fill the real contest problems below:

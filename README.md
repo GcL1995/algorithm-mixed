@@ -7,8 +7,8 @@ Multi-language algorithm practice repository for LeetCode, AtCoder, and Codeforc
 ```bash
 make help
 make doctor
-make new LANG=python PLATFORM=leetcode ID=1 NAME=two_sum LEVEL=easy
-python3 python/leetcode/easy/lc_0001_two_sum.py
+make new LANG=python PLATFORM=leetcode ID=1 NAME=two_sum
+python3 python/leetcode/lc_0001_two_sum.py
 ```
 
 ## Repository Layout
@@ -45,24 +45,30 @@ algorithm-mixed/
 |   |-- go_contest.go.tpl
 |   |-- cpp_leetcode.cpp.tpl
 |   `-- cpp_contest.cpp.tpl
+|-- shared/
+|   `-- assistant/
+|       |-- README.md
+|       |-- prompts/
+|       `-- commands/
 |-- bin/
 |-- python/
 |   |-- leetcode/
-|   |   |-- easy/
-|   |   |-- medium/
-|   |   `-- hard/
+|   |   `-- contest/
 |   |-- atcoder/
 |   `-- codeforces/
 |-- java/
 |   |-- leetcode/
+|   |   `-- contest/
 |   |-- atcoder/
 |   `-- codeforces/
 |-- go/
 |   |-- leetcode/
+|   |   `-- contest/
 |   |-- atcoder/
 |   `-- codeforces/
 `-- cpp/
     |-- leetcode/
+    |   `-- contest/
     |-- atcoder/
     `-- codeforces/
 ```
@@ -84,14 +90,14 @@ make help
 make doctor
 
 # Create a new problem from templates
-make new LANG=python PLATFORM=leetcode ID=1 NAME=two_sum LEVEL=easy
+make new LANG=python PLATFORM=leetcode ID=1 NAME=two_sum
 make new LANG=cpp PLATFORM=codeforces ID=1234 NAME=a
 make new LANG=java PLATFORM=atcoder ID=abc300 NAME=c
 
 # Create contest problems in batch (default: a b c d for AtCoder/Codeforces)
 make new-contest LANG=python PLATFORM=atcoder ID=abc300 TASKS="a b c d"
 make new-contest LANG=cpp PLATFORM=codeforces ID=2000 TASKS="a b c d e"
-make new-contest LANG=python PLATFORM=leetcode ID=weekly_451 TASKS="1:two-sum:easy 49:group-anagrams:medium 42:trapping-rain-water:hard 146:lru-cache:medium"
+make new-contest LANG=python PLATFORM=leetcode ID=weekly_451 TASKS="1:two-sum 49:group-anagrams 42:trapping-rain-water 146:lru-cache"
 
 # Create a contest manifest, then generate from that file
 make init-contest PLATFORM=atcoder ID=abc300 TASKS="a b c d"
@@ -104,11 +110,20 @@ make run-sample FILE=python/atcoder/ac_abc300_a.py SAMPLE=1
 make run-samples FILE=cpp/codeforces/cf_2000_b.cpp
 
 # Run files
-make run-python FILE=python/leetcode/easy/lc_0001_two_sum.py
+make run-python FILE=python/leetcode/lc_0001_two_sum.py
 make run-go FILE=go/leetcode/lc_0001_two_sum.go
 make run-java FILE=java/leetcode/LC0001TwoSum.java
 make run-cpp FILE=cpp/leetcode/lc_0001_two_sum.cpp
 ```
+
+## Personal Playbooks
+
+Reusable prompt and command references live under [shared/assistant](/Users/guocheng/git_projects/algorithm-mixed/shared/assistant/README.md).
+
+- Start with [shared/assistant/prompts/common.md](/Users/guocheng/git_projects/algorithm-mixed/shared/assistant/prompts/common.md) for deep thinking and progressive disclosure.
+- Layer [shared/assistant/prompts/python.md](/Users/guocheng/git_projects/algorithm-mixed/shared/assistant/prompts/python.md) on top for Python-heavy work.
+- Use [shared/assistant/commands/common.md](/Users/guocheng/git_projects/algorithm-mixed/shared/assistant/commands/common.md) for repo-wide workflows.
+- Use [shared/assistant/commands/python.md](/Users/guocheng/git_projects/algorithm-mixed/shared/assistant/commands/python.md) for Python problem solving and LeetCode contest simulation.
 
 ## Usage Guide
 
@@ -117,7 +132,7 @@ make run-cpp FILE=cpp/leetcode/lc_0001_two_sum.cpp
 Use `make new` when you only want one file:
 
 ```bash
-make new LANG=python PLATFORM=leetcode ID=1 NAME=two_sum LEVEL=easy
+make new LANG=python PLATFORM=leetcode ID=1 NAME=two_sum
 make new LANG=java PLATFORM=atcoder ID=abc300 NAME=c
 make new LANG=cpp PLATFORM=codeforces ID=2000 NAME=a
 ```
@@ -186,34 +201,79 @@ samples/atcoder/abc300/b/sample1.in
 samples/atcoder/abc300/b/sample1.out
 ```
 
-LeetCode uses the same command, but each task entry must include the real problem id and slug:
+LeetCode uses the same command, and each task entry only includes the real problem id and slug:
 
 ```text
-<id>:<slug>[:level]
+<id>:<slug>
 ```
-
-For Python, `:level` controls the `easy` / `medium` / `hard` subdirectory and defaults to `medium` if omitted.
-For Java, Go, and C++, `:level` is optional and ignored.
 
 Weekly contest example:
 
 ```bash
-make new-contest LANG=python PLATFORM=leetcode ID=weekly_451 TASKS="1:two-sum:easy 49:group-anagrams:medium 42:trapping-rain-water:hard 146:lru-cache:medium"
+make new-contest LANG=python PLATFORM=leetcode ID=weekly_451 TASKS="1:two-sum 49:group-anagrams 42:trapping-rain-water 146:lru-cache"
 ```
 
 This will create:
 
 ```text
-python/leetcode/easy/lc_0001_two_sum.py
-python/leetcode/medium/lc_0049_group_anagrams.py
-python/leetcode/hard/lc_0042_trapping_rain_water.py
-python/leetcode/medium/lc_0146_lru_cache.py
+python/leetcode/contest/weekly_451/lc_0001_two_sum.py
+python/leetcode/contest/weekly_451/lc_0049_group_anagrams.py
+python/leetcode/contest/weekly_451/lc_0042_trapping_rain_water.py
+python/leetcode/contest/weekly_451/lc_0146_lru_cache.py
 ```
 
-For Java / Go / C++, difficulty is optional and ignored because those languages do not use `easy/medium/hard` subdirectories:
+The same `id:slug` format applies to Java / Go / C++:
 
 ```bash
 make new-contest LANG=cpp PLATFORM=leetcode ID=weekly_451 TASKS="1:two-sum 49:group-anagrams 42:trapping-rain-water 146:lru-cache"
+```
+
+Contest generation only affects LeetCode contest commands. `make new` still creates single-problem files directly under `python/leetcode/`, `java/leetcode/`, `go/leetcode/`, or `cpp/leetcode/`.
+
+### Simulate a LeetCode weekly contest
+
+For weekly or biweekly contest practice, the recommended flow is:
+
+1. Create a contest manifest.
+
+```bash
+make init-contest PLATFORM=leetcode ID=weekly_496
+```
+
+2. Fill [contests/leetcode/weekly_496.txt](/Users/guocheng/git_projects/algorithm-mixed/contests/leetcode/weekly_496.txt) with one `id:slug` entry per line.
+
+```text
+3190:find-minimum-operations-to-make-all-elements-divisible-by-three
+3191:minimum-operations-to-make-binary-array-elements-equal-to-one-i
+3192:minimum-operations-to-make-binary-array-elements-equal-to-one-ii
+3193:count-the-number-of-inversions
+```
+
+3. Generate the Python contest files.
+
+```bash
+make new-contest-file LANG=python FILE=contests/leetcode/weekly_496.txt
+```
+
+4. Work inside the generated contest directory.
+
+```text
+python/leetcode/contest/weekly_496/lc_3190_find_minimum_operations_to_make_all_elements_divisible_by_three.py
+python/leetcode/contest/weekly_496/lc_3191_minimum_operations_to_make_binary_array_elements_equal_to_one_i.py
+python/leetcode/contest/weekly_496/lc_3192_minimum_operations_to_make_binary_array_elements_equal_to_one_ii.py
+python/leetcode/contest/weekly_496/lc_3193_count_the_number_of_inversions.py
+```
+
+5. Run one problem while practicing.
+
+```bash
+make run-python FILE=python/leetcode/contest/weekly_496/lc_3190_find_minimum_operations_to_make_all_elements_divisible_by_three.py
+```
+
+If you already know all four `id:slug` pairs, you can skip the manifest and generate the contest directly:
+
+```bash
+make new-contest LANG=python PLATFORM=leetcode ID=weekly_496 TASKS="3190:find-minimum-operations-to-make-all-elements-divisible-by-three 3191:minimum-operations-to-make-binary-array-elements-equal-to-one-i 3192:minimum-operations-to-make-binary-array-elements-equal-to-one-ii 3193:count-the-number-of-inversions"
 ```
 
 You can also call the script directly:
@@ -221,7 +281,7 @@ You can also call the script directly:
 ```bash
 ./scripts/new_contest.sh python atcoder abc300
 ./scripts/new_contest.sh cpp codeforces 2000 "a b c d e"
-./scripts/new_contest.sh python leetcode weekly_451 "1:two-sum:easy 49:group-anagrams:medium"
+./scripts/new_contest.sh python leetcode weekly_451 "1:two-sum 49:group-anagrams"
 ```
 
 ### Keep one manifest file per contest
@@ -256,10 +316,10 @@ d
 LeetCode uses the same manifest flow, but each line is a task spec:
 
 ```text
-1:two-sum:easy
-49:group-anagrams:medium
-42:trapping-rain-water:hard
-146:lru-cache:medium
+1:two-sum
+49:group-anagrams
+42:trapping-rain-water
+146:lru-cache
 ```
 
 Then generate all source files from the manifest:
@@ -284,6 +344,7 @@ Notes:
 - blank lines and lines starting with `#` are ignored
 - `platform` and `contest_id` are inferred from the manifest path
 - generated file names still follow the repository naming convention
+- LeetCode contest files are generated under `<lang>/leetcode/contest/<contest_id>/`
 - the batch script prints `make run-sample` commands for AtCoder and Codeforces files
 - use the official LeetCode slug form such as `two-sum` or `maximum-subarray`
 - the script will normalize LeetCode hyphens into the repository naming style automatically

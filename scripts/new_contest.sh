@@ -6,7 +6,7 @@ usage() {
     echo "Usage: $0 <lang> @contests/<platform>/<contest_id>.txt"
     echo "Example: $0 python atcoder abc300 'a b c d'"
     echo "Example: $0 cpp codeforces 2000 'a b c d e'"
-    echo "Example: $0 python leetcode weekly_451 '1:two-sum:easy 49:group-anagrams:medium'"
+    echo "Example: $0 python leetcode weekly_451 '1:two-sum 49:group-anagrams'"
     echo "Example: $0 python @contests/atcoder/abc300.txt"
     echo "Example: $0 python @contests/leetcode/weekly_451.txt"
 }
@@ -77,21 +77,21 @@ create_task() {
 
 create_problem_from_spec() {
     local spec="$1"
-    local problem_id problem_name level extra output created_path relative_path
+    local problem_id problem_name legacy_level extra output created_path relative_path
 
-    IFS=':' read -r problem_id problem_name level extra <<<"$spec"
+    IFS=':' read -r problem_id problem_name legacy_level extra <<<"$spec"
 
     if [[ -n "${extra:-}" || -z "${problem_id:-}" || -z "${problem_name:-}" ]]; then
         echo "Invalid LeetCode task spec: $spec"
-        echo "Expected format: <id>:<slug>[:level]"
+        echo "Expected format: <id>:<slug>"
         exit 1
     fi
 
-    if [[ "$lang" == "python" ]]; then
-        output="$("$problem_script" "$lang" leetcode "$problem_id" "$problem_name" "${level:-medium}")"
-    else
-        output="$("$problem_script" "$lang" leetcode "$problem_id" "$problem_name")"
+    if [[ -n "${legacy_level:-}" ]]; then
+        echo "Ignoring legacy LeetCode level in task spec: $spec" >&2
     fi
+
+    output="$("$problem_script" "$lang" leetcode "$problem_id" "$problem_name" "contest/${contest_id}")"
 
     printf '%s\n' "$output"
 
@@ -190,7 +190,7 @@ else
     if [[ "$platform" == "leetcode" ]]; then
         if [[ -z "${entries// }" ]]; then
             echo "LeetCode contest entries cannot be empty."
-            echo "Use task specs like: 1:two-sum:easy 49:group-anagrams:medium"
+            echo "Use task specs like: 1:two-sum 49:group-anagrams"
             exit 1
         fi
     elif [[ -z "${entries// }" ]]; then

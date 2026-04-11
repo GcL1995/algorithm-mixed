@@ -2,12 +2,26 @@
 set -euo pipefail
 
 usage() {
-    echo "Usage: $0 <lang> <platform> <id> <name> [level]"
-    echo "Example: $0 python leetcode 1 two_sum easy"
+    echo "Usage: $0 <lang> <platform> <id> <name> [target_subdir]"
+    echo "Example: $0 python leetcode 1 two_sum"
+    echo "Example: $0 python leetcode 3190 sample_problem contest/weekly_496"
 }
 
 lower() {
     printf '%s' "$1" | tr '[:upper:]' '[:lower:]'
+}
+
+validate_target_subdir() {
+    local subdir="$1"
+
+    if [[ -z "$subdir" ]]; then
+        return
+    fi
+
+    if [[ "$subdir" = /* || "$subdir" == *".."* ]]; then
+        echo "Invalid target subdir: $subdir"
+        exit 1
+    fi
 }
 
 upper() {
@@ -63,9 +77,10 @@ lang="$(lower "$1")"
 platform="$(lower "$2")"
 problem_id="$(lower "$3")"
 name="$(lower "${4//-/_}")"
-level="$(lower "${5:-medium}")"
+target_subdir="$(lower "${5:-}")"
 
 root_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+validate_target_subdir "$target_subdir"
 
 case "$lang" in
     python) ext="py" ;;
@@ -98,18 +113,10 @@ case "$platform" in
         padded_id="$(pad_leetcode_id "$problem_id")"
         title="LeetCode ${problem_id}. $(to_title_case "$name")"
         url="https://leetcode.com/problems/${name//_/-}/"
+        target_dir="${root_dir}/${lang}/leetcode"
 
-        if [[ "$lang" == "python" ]]; then
-            case "$level" in
-                easy|medium|hard) ;;
-                *)
-                    echo "LeetCode Python level must be one of: easy, medium, hard"
-                    exit 1
-                    ;;
-            esac
-            target_dir="${root_dir}/python/leetcode/${level}"
-        else
-            target_dir="${root_dir}/${lang}/leetcode"
+        if [[ -n "$target_subdir" ]]; then
+            target_dir="${target_dir}/${target_subdir}"
         fi
 
         case "$lang" in

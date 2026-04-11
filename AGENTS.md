@@ -47,24 +47,30 @@ algorithm-mixed/
 |   |-- go_contest.go.tpl
 |   |-- cpp_leetcode.cpp.tpl
 |   `-- cpp_contest.cpp.tpl
+|-- shared/
+|   `-- assistant/
+|       |-- README.md
+|       |-- prompts/
+|       `-- commands/
 |-- bin/
 |-- python/
 |   |-- leetcode/
-|   |   |-- easy/
-|   |   |-- medium/
-|   |   `-- hard/
+|   |   `-- contest/
 |   |-- atcoder/
 |   `-- codeforces/
 |-- java/
 |   |-- leetcode/
+|   |   `-- contest/
 |   |-- atcoder/
 |   `-- codeforces/
 |-- go/
 |   |-- leetcode/
+|   |   `-- contest/
 |   |-- atcoder/
 |   `-- codeforces/
 `-- cpp/
     |-- leetcode/
+    |   `-- contest/
     |-- atcoder/
     `-- codeforces/
 ```
@@ -98,11 +104,11 @@ Recommended commands:
 ```bash
 make help
 make doctor
-make new LANG=python PLATFORM=leetcode ID=1 NAME=two_sum LEVEL=easy
+make new LANG=python PLATFORM=leetcode ID=1 NAME=two_sum
 make new LANG=cpp PLATFORM=codeforces ID=1234 NAME=a
 make new LANG=java PLATFORM=atcoder ID=abc300 NAME=c
 make new-contest LANG=python PLATFORM=atcoder ID=abc300 TASKS="a b c d"
-make new-contest LANG=python PLATFORM=leetcode ID=weekly_451 TASKS="1:two-sum:easy 49:group-anagrams:medium 42:trapping-rain-water:hard 146:lru-cache:medium"
+make new-contest LANG=python PLATFORM=leetcode ID=weekly_451 TASKS="1:two-sum 49:group-anagrams 42:trapping-rain-water 146:lru-cache"
 make init-contest PLATFORM=atcoder ID=abc300 TASKS="a b c d"
 make init-contest PLATFORM=leetcode ID=weekly_451
 make new-contest-file LANG=python FILE=contests/atcoder/abc300.txt
@@ -111,13 +117,16 @@ make run-sample FILE=python/atcoder/ac_abc300_a.py SAMPLE=1
 make run-samples FILE=cpp/codeforces/cf_2000_b.cpp
 ```
 
+Common prompt and command playbooks live under `shared/assistant/`.
+Use `prompts/common.md` as the base layer, then add `prompts/python.md` for Python-focused work.
+
 ## Build and Run Commands
 
 ### Python
 
 ```bash
-python3 python/leetcode/easy/lc_0001_two_sum.py
-pytest python/leetcode/easy/lc_0001_two_sum.py -q
+python3 python/leetcode/lc_0001_two_sum.py
+pytest python/leetcode/lc_0001_two_sum.py -q
 ruff check python
 ```
 
@@ -159,13 +168,15 @@ When an agent works in this repository:
 
 1. Read this file and inspect the target directory before editing.
 2. Follow the naming conventions exactly.
-3. Use `scripts/new_problem.sh` for single-problem scaffolding, `scripts/new_contest.sh` for batch contest scaffolding across platforms, and `scripts/init_contest_manifest.sh` plus a manifest file for reusable contest records. LeetCode contest entries use the format `<id>:<slug>[:level]`.
+3. Use `scripts/new_problem.sh` for single-problem scaffolding, `scripts/new_contest.sh` for batch contest scaffolding across platforms, and `scripts/init_contest_manifest.sh` plus a manifest file for reusable contest records. LeetCode contest entries use the format `<id>:<slug>`, and LeetCode contest generation writes files under `<lang>/leetcode/contest/<contest_id>/`.
+   For LeetCode weekly contest simulation, prefer `init-contest` -> fill `contests/leetcode/<contest_id>.txt` -> `new-contest-file`.
 4. Use `scripts/run_sample.sh` or the `make run-sample` / `make run-samples` targets to verify AtCoder and Codeforces solutions against local sample files.
 5. Keep templates simple and runnable.
 6. Do not commit generated binaries or local caches.
 7. Preserve user changes unless explicitly asked to replace them.
 8. Prefer concise, submission-ready solutions over framework-heavy code.
 9. Add complexity notes to every completed solution.
+10. Reuse and extend the shared prompt/command library under `shared/assistant/` instead of scattering ad-hoc notes across the repo.
 
 ## Testing Strategy
 

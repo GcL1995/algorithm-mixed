@@ -5,7 +5,7 @@ usage() {
     echo "Usage: $0 <platform> <contest_id> [tasks]"
     echo "Example: $0 atcoder abc300 'a b c d'"
     echo "Example: $0 codeforces 2000 'a b c d e'"
-    echo "Example: $0 leetcode weekly_451 '1:two-sum:easy 49:group-anagrams:medium'"
+    echo "Example: $0 leetcode weekly_451 '1:two-sum 49:group-anagrams'"
     echo "Example: $0 leetcode biweekly_152"
 }
 
